@@ -103,6 +103,14 @@ def CaseAwareAbsPath(path: str) -> str:
   return abs_path
 
 
+def IsOtherUnix():
+  """Returns true on a Unix other than Linux and macOS.
+
+  The BSDs, Solaris, HP-UX and Cygwin, among others.
+  """
+  return os.name == 'posix' and os.uname()[0] not in ('Linux', 'Darwin')
+
+
 def GetNumberOfProcessors():
   """Returns the number of CPU cores available.
 
