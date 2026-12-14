@@ -144,7 +144,7 @@
             },
           },
         }],
-        ['target_platform=="Linux" and server_dir!=""', {
+        ['target_platform in ("Linux", "Unix") and server_dir!=""', {
           'defines': [
             'MOZC_SERVER_DIR="<(server_dir)"',
           ],
