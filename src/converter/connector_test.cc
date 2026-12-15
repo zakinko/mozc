@@ -103,7 +103,7 @@ TEST(ConnectorTest, BrokenData) {
   // Invalid magic number.
   {
     data.assign(cmmap->begin(), cmmap->size());
-    StoreUnaligned<uint16_t>(0, &data[0]);
+    StoreUnalignedLittle<uint16_t>(0, &data[0]);
     const auto status = Connector::Create(data).status();
     MOZC_VLOG(1) << status;
     EXPECT_FALSE(status.ok());
