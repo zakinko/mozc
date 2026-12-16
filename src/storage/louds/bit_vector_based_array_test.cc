@@ -37,6 +37,7 @@
 
 #include "absl/strings/string_view.h"
 #include "absl/types/span.h"
+#include "base/bits.h"
 #include "storage/louds/bit_vector_based_array_builder.h"
 #include "testing/gunit.h"
 
@@ -45,8 +46,13 @@ namespace {
 using ::mozc::storage::louds::BitVectorBasedArray;
 using ::mozc::storage::louds::BitVectorBasedArrayBuilder;
 
+// Converts the words to the little-endian image that BitVectorBasedArray
+// reads, in place, and returns it.
 template <size_t N>
-absl::Span<const uint8_t> AsByteSpan(const uint32_t (&words)[N]) {
+absl::Span<const uint8_t> AsByteSpan(uint32_t (&words)[N]) {
+  for (uint32_t& word : words) {
+    word = mozc::HostToLittle(word);
+  }
   return absl::MakeConstSpan(reinterpret_cast<const uint8_t*>(words),
                              sizeof(words));
 }
