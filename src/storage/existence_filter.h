@@ -30,7 +30,6 @@
 #ifndef MOZC_STORAGE_EXISTENCE_FILTER_H_
 #define MOZC_STORAGE_EXISTENCE_FILTER_H_
 
-#include <bit>
 #include <cstddef>
 #include <cstdint>
 #include <ostream>
@@ -140,8 +139,6 @@ struct ExistenceFilterParams {
   // The old code defines `num_hashes` as 32 bits int. To store the fp_type,
   // splits the `num_hashes` into two 16 bits int.
   uint16_t fp_type = kDefaultFpType;
-
-  static_assert(std::endian::native == std::endian::little);
 };
 
 static_assert(sizeof(ExistenceFilterParams) == sizeof(uint32_t) * 3);

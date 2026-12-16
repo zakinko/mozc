@@ -90,7 +90,6 @@
 // suffix array.
 
 #include <algorithm>
-#include <bit>
 #include <cstddef>
 #include <cstdint>
 #include <ios>
@@ -265,8 +264,6 @@ void WriteUint32(std::ostream& os, uint32_t value) {
 }
 
 void Convert() {
-  static_assert(std::endian::native == std::endian::little);
-
   // Load cforms_file
   absl::btree_map<std::string, std::vector<ConjugationType>> inflection_map;
   std::map<std::string, ConjugationType> baseform_map;

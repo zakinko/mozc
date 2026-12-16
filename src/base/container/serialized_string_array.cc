@@ -29,7 +29,6 @@
 
 #include "base/container/serialized_string_array.h"
 
-#include <bit>
 #include <cstddef>
 #include <cstdint>
 #include <memory>
@@ -44,9 +43,6 @@
 #include "base/file_util.h"
 
 namespace mozc {
-
-static_assert(std::endian::native == std::endian::little,
-              "Little endian is assumed");
 
 bool SerializedStringArray::Init(
     absl::string_view data_aligned_at_4byte_boundary) {

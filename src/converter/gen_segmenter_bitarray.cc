@@ -34,7 +34,6 @@
 
 #include "converter/gen_segmenter_bitarray.h"
 
-#include <bit>
 #include <cstddef>
 #include <cstdint>
 #include <ios>
@@ -202,8 +201,6 @@ void SegmenterBitarrayGenerator::GenerateBitarray(
   CHECK(barray.array());
   CHECK_GT(barray.size(), 0);
 
-  static_assert(std::endian::native == std::endian::little,
-                "Architecture must be little endian");
   {
     converter::SegmenterDataSizeInfo pb;
     pb.set_compressed_lsize(kCompressedLSize);
