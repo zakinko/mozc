@@ -225,7 +225,7 @@ std::string UserProfileDirectoryImpl::GetUserProfileDirectory() const {
     return FileUtil::JoinPath(dir, "Mozc");
 #endif  //  GOOGLE_JAPANESE_INPUT_BUILD
 
-#elif defined(__linux__)
+#elif defined(__linux__) || defined(__unix__)
     // 1. If "$HOME/.mozc" already exists,
     //    use "$HOME/.mozc" for backward compatibility.
     // 2. If $XDG_CONFIG_HOME is defined
@@ -635,7 +635,7 @@ std::string SystemUtil::GetOSVersionString() {
   return absl::StrCat("Android ",
                       AndroidUtil::GetSystemProperty(
                           AndroidUtil::kSystemPropertyOsVersion, "Unknown"));
-#elif defined(__linux__)
+#elif defined(__linux__) || defined(__unix__)
   return "Linux";
 #else   // !_WIN32 && !__APPLE__ && !__linux__
   return "Unknown";

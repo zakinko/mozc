@@ -34,6 +34,7 @@
 #include <cstring>
 #include <ctime>
 #include <ios>
+#include <iterator>
 #include <memory>
 #include <string>
 #include <utility>
@@ -67,6 +68,11 @@
 
 #include "base/mac/mac_util.h"
 #endif  // __APPLE__
+
+#ifdef __NetBSD__
+#include <sys/param.h>
+#include <sys/sysctl.h>
+#endif  // __NetBSD__
 
 #ifdef _WIN32
 // clang-format off
@@ -392,6 +398,21 @@ bool IPCPathManager::IsValidServer(uint32_t pid,
   server_path_ = filename.value();
   server_pid_ = pid;
 #endif  // __linux__
+
+#ifdef __NetBSD__
+  // procfs is not always mounted, so ask the kernel instead of reading
+  // /proc/<pid>/exe.
+  int name[] = {CTL_KERN, KERN_PROC_ARGS, static_cast<int>(pid),
+                KERN_PROC_PATHNAME};
+  char path[MAXPATHLEN];
+  size_t path_len = sizeof(path);
+  if (sysctl(name, std::size(name), path, &path_len, nullptr, 0) < 0) {
+    LOG(ERROR) << "sysctl KERN_PROC_PATHNAME failed";
+    return false;
+  }
+  server_path_ = path;
+  server_pid_ = pid;
+#endif  // __NetBSD__
 
   MOZC_VLOG(1) << "server path: " << server_path << " " << server_path_;
 
