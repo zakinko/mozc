@@ -126,11 +126,11 @@ absl::string_view SerializedStringArray::SerializeToBufferImpl(
   // image.  Allocate a necessary buffer as uint32_t array.
   *buffer = std::make_unique<uint32_t[]>((current_offset + 3) / 4);
 
-  (*buffer)[0] = static_cast<uint32_t>(strs.size());
+  (*buffer)[0] = HostToLittle(static_cast<uint32_t>(strs.size()));
   for (size_t i = 0; i < strs.size(); ++i) {
     // Fill offset and length.
-    (*buffer)[2 * i + 1] = offsets[i];
-    (*buffer)[2 * i + 2] = static_cast<uint32_t>(strs[i].size());
+    (*buffer)[2 * i + 1] = HostToLittle(offsets[i]);
+    (*buffer)[2 * i + 2] = HostToLittle(static_cast<uint32_t>(strs[i].size()));
 
     // Copy string buffer at the calculated offset.  Guarantee that the buffer
     // is null-terminated.
