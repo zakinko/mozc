@@ -31,10 +31,13 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <initializer_list>
 #include <memory>
+#include <vector>
 
 #include "absl/status/statusor.h"
 #include "absl/types/span.h"
+#include "base/bits.h"
 #include "base/container/bitarray.h"
 #include "converter/node.h"
 #include "testing/gunit.h"
@@ -42,15 +45,24 @@
 namespace mozc {
 namespace {
 
+// Segmenter reads its tables as little-endian.
+std::vector<uint16_t> ToLittle(std::initializer_list<uint16_t> values) {
+  std::vector<uint16_t> result;
+  for (const uint16_t value : values) {
+    result.push_back(HostToLittle(value));
+  }
+  return result;
+}
+
 TEST(SegmenterTest, BasicLookupAndBoundsChecks) {
-  constexpr uint16_t kLTable[] = {0, 1};
-  constexpr uint16_t kRTable[] = {0, 1};
-  constexpr uint16_t kBoundaryData[] = {
+  const std::vector<uint16_t> kLTable = ToLittle({0, 1});
+  const std::vector<uint16_t> kRTable = ToLittle({0, 1});
+  const std::vector<uint16_t> kBoundaryData = ToLittle({
       10,
       20,  // POS 0: prefix=10, suffix=20
       30,
       40,  // POS 1: prefix=30, suffix=40
-  };
+  });
   BitArray bits(4);
   bits.set(0 + 2 * 1);  // rid=0, lid=1 is a boundary
   bits.set(1 + 2 * 0);  // rid=1, lid=0 is a boundary
@@ -90,10 +102,10 @@ TEST(SegmenterTest, BasicLookupAndBoundsChecks) {
 }
 
 TEST(SegmenterTest, CreateRejectsInvalidInputs) {
-  constexpr uint16_t kValidTable[] = {0, 1};
-  constexpr uint16_t kOutOfRangeTable[] = {0, 2};
-  constexpr uint16_t kEvenBoundary[] = {10, 20};
-  constexpr uint16_t kOddBoundary[] = {10, 20, 30};
+  const std::vector<uint16_t> kValidTable = ToLittle({0, 1});
+  const std::vector<uint16_t> kOutOfRangeTable = ToLittle({0, 2});
+  const std::vector<uint16_t> kEvenBoundary = ToLittle({10, 20});
+  const std::vector<uint16_t> kOddBoundary = ToLittle({10, 20, 30});
   constexpr char kOneByteBitArray[] = {'\x00'};
 
   // Odd boundary_data length.

@@ -103,7 +103,7 @@ TEST(ConnectorTest, BrokenData) {
   // Invalid magic number.
   {
     data.assign(cmmap->begin(), cmmap->size());
-    StoreUnaligned<uint16_t>(0, &data[0]);
+    StoreUnalignedLittle<uint16_t>(0, &data[0]);
     const auto status = Connector::Create(data).status();
     MOZC_VLOG(1) << status;
     EXPECT_FALSE(status.ok());
@@ -111,9 +111,8 @@ TEST(ConnectorTest, BrokenData) {
   // Not square.
   {
     data.assign(cmmap->begin(), cmmap->size());
-    uint16_t* array = reinterpret_cast<uint16_t*>(&data[0]);
-    array[2] = 100;
-    array[3] = 200;
+    StoreUnalignedLittle<uint16_t>(100, &data[4]);
+    StoreUnalignedLittle<uint16_t>(200, &data[6]);
     const auto status = Connector::Create(data).status();
     MOZC_VLOG(1) << status;
     EXPECT_FALSE(status.ok());

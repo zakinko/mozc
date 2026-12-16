@@ -46,6 +46,7 @@
 #include "absl/container/flat_hash_map.h"
 #include "absl/log/check.h"
 #include "absl/strings/string_view.h"
+#include "base/bits.h"
 #include "base/container/bitarray.h"
 #include "base/file_stream.h"
 #include "protocol/segmenter_data.pb.h"
@@ -101,10 +102,14 @@ class StateTable {
 
   size_t compressed_size() const { return compressed_size_; }
 
+  // Writes the table as little-endian uint16_t.
   void Output(std::ostream* os) {
-    const char* data = reinterpret_cast<const char*>(compressed_table_.data());
-    const size_t bytelen = compressed_table_.size() * sizeof(uint16_t);
-    os->write(data, bytelen);
+    std::string data(compressed_table_.size() * sizeof(uint16_t), '\0');
+    auto it = data.begin();
+    for (const uint16_t value : compressed_table_) {
+      it = StoreUnalignedLittle<uint16_t>(value, it);
+    }
+    os->write(data.data(), data.size());
   }
 
  private:

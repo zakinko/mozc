@@ -36,6 +36,8 @@
 #include <utility>
 #include <vector>
 
+#include "base/bits.h"
+
 namespace mozc {
 
 class BitArray {
@@ -45,21 +47,25 @@ class BitArray {
 
   // Gets true/false of |index|
   bool get(uint32_t index) const {
-    return static_cast<bool>((array_[(index >> 5)] >> (index & 0x0000001F)) &
-                             0x00000001);
+    return static_cast<bool>(
+        (LittleToHost(array_[(index >> 5)]) >> (index & 0x0000001F)) &
+        0x00000001);
   }
 
   // Sets the bit at |index| to true.
   void set(uint32_t index) {
-    array_[(index >> 5)] |= 0x00000001 << (index & 0x0000001F);
+    array_[(index >> 5)] |= HostToLittle(uint32_t{1} << (index & 0x0000001F));
   }
 
   // Sets the bit at |index| to false.
   void clear(uint32_t index) {
-    array_[(index >> 5)] &= ~(0x00000001 << (index & 0x0000001F));
+    array_[(index >> 5)] &=
+        HostToLittle(~(uint32_t{1} << (index & 0x0000001F)));
   }
 
-  // Returns the body of bit vector.
+  // Returns the body of bit vector. The words are stored little-endian so
+  // that GetValue(), which reads the bytes from the least significant bit,
+  // sees the same bits on any host.
   const char *array() const {
     return reinterpret_cast<const char *>(array_.data());
   }
