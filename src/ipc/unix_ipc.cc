@@ -35,6 +35,10 @@
 #include <sys/un.h>
 #include <unistd.h>
 
+#ifdef __FreeBSD__
+#include <sys/ucred.h>
+#endif  // __FreeBSD__
+
 #include <cerrno>
 #include <cstddef>
 #include <cstdint>
@@ -118,7 +122,7 @@ bool IsWriteTimeout(int socket, absl::Duration timeout) {
 bool IsPeerValid(int socket, pid_t *pid) {
   *pid = 0;
 
-#ifdef __NetBSD__
+#if defined(__NetBSD__)
   // NetBSD has no SO_PEERCRED. LOCAL_PEEREID returns the same information.
   struct unpcbid peer_cred;
   socklen_t peer_cred_len = sizeof(peer_cred);
@@ -129,8 +133,24 @@ bool IsPeerValid(int socket, pid_t *pid) {
   }
   const uid_t peer_uid = peer_cred.unp_euid;
   const pid_t peer_pid = peer_cred.unp_pid;
-#else   // __NetBSD__
+#elif defined(__FreeBSD__)
+  // FreeBSD has no SO_PEERCRED. LOCAL_PEERCRED fills in struct xucred.
+  struct xucred peer_cred;
+  socklen_t peer_cred_len = sizeof(peer_cred);
+  if (getsockopt(socket, SOL_LOCAL, LOCAL_PEERCRED, &peer_cred,
+                 &peer_cred_len) < 0 ||
+      peer_cred.cr_version != XUCRED_VERSION) {
+    LOG(ERROR) << "cannot get peer credential. Not a Unix socket?";
+    return false;
+  }
+  const uid_t peer_uid = peer_cred.cr_uid;
+  const pid_t peer_pid = peer_cred.cr_pid;
+#else  // __FreeBSD__
+#if defined(__OpenBSD__)
+  struct sockpeercred peer_cred;
+#else   // __OpenBSD__
   struct ucred peer_cred;
+#endif  // !__OpenBSD__
   socklen_t peer_cred_len = sizeof(peer_cred);
   if (getsockopt(socket, SOL_SOCKET, SO_PEERCRED, &peer_cred,
                  &peer_cred_len) < 0) {
@@ -139,7 +159,7 @@ bool IsPeerValid(int socket, pid_t *pid) {
   }
   const uid_t peer_uid = peer_cred.uid;
   const pid_t peer_pid = peer_cred.pid;
-#endif  // !__NetBSD__
+#endif  // !__NetBSD__ && !__FreeBSD__
 
   if (peer_uid != ::geteuid()) {
     LOG(WARNING) << "uid mismatch." << peer_uid << "!=" << ::geteuid();
