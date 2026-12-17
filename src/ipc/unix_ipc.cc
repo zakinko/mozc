@@ -431,6 +431,7 @@ void IPCServer::Loop() {
       return;
     }
     if (!IsPeerValid(new_sock, &pid)) {
+      ::close(new_sock);
       continue;
     }
 
